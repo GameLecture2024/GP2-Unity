@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a19b0331883b324ca575636ad5e3d6c, type: 3}
+  m_Name: CarData_2
+  m_EditorClassIdentifier: Assembly-CSharp::RacingCarDataSO
+  carName: AI Cyan Drifter
+  carColor: {r: 0, g: 1, b: 1, a: 1}
+  startOffset: 2.2
+  acceleration: 5
+  maxSpeed: 11.5
+  turnSpeed: 125
+  fuelGauge: 130
+  fuelConsumptionRate: 5.5
+  driftAbility: 0.9
