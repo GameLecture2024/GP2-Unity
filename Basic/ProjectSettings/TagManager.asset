@@ -8,6 +8,11 @@ TagManager:
   - Ground
   - Fuel
   - Drum
+  - Player
+  - PlayerBullet
+  - Enemy
+  - EnemyBullet
+  - Boss
   layers:
   - Default
   - TransparentFX
