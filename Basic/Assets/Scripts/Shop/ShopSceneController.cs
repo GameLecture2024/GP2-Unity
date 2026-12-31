@@ -3,106 +3,123 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-namespace MiningGame
+namespace FishingClicker
 {
     public class ShopSceneController : MonoBehaviour
     {
-        [Header("Gold Display")]
-        public TMP_Text shopGoldText;
+        [Header("상태 표시 UI")]
+        [SerializeField] private TextMeshProUGUI statusText;
+        [SerializeField] private TextMeshProUGUI feedbackText;
 
-        [Header("Upgrade Buttons")]
-        public Button upgradeTimeButton;
-        public TMP_Text upgradeTimeText;
+        [Header("버튼 참조")]
+        [SerializeField] private Button sellAllButton;
+        [SerializeField] private Button upgradeTimeButton;
+        [SerializeField] private Button upgradePowerButton;
+        [SerializeField] private Button upgradeRareButton;
+        [SerializeField] private Button nextPlayButton;
 
-        public Button upgradePowerButton;
-        public TMP_Text upgradePowerText;
-
-        public Button upgradeRangeButton;
-        public TMP_Text upgradeRangeText;
-
-        [Header("Navigation Buttons")]
-        public Button titleButton;
-        public Button nextMineButton;
+        [Header("버튼 라벨 텍스트")]
+        [SerializeField] private TextMeshProUGUI sellAllLabel;
+        [SerializeField] private TextMeshProUGUI upgradeTimeLabel;
+        [SerializeField] private TextMeshProUGUI upgradePowerLabel;
+        [SerializeField] private TextMeshProUGUI upgradeRareLabel;
 
         private void Start()
         {
-            if (upgradeTimeButton != null) upgradeTimeButton.onClick.AddListener(BuyTimeUpgrade);
-            if (upgradePowerButton != null) upgradePowerButton.onClick.AddListener(BuyPowerUpgrade);
-            if (upgradeRangeButton != null) upgradeRangeButton.onClick.AddListener(BuyRangeUpgrade);
-
-            if (titleButton != null)
+            if (GameDataManager.Instance == null)
             {
-                titleButton.onClick.AddListener(() => SceneManager.LoadScene(GameSessionData.TitleSceneName));
+                SceneManager.LoadScene(SceneFlowManager.SCENE_BOOTSTRAP);
+                return;
             }
 
-            if (nextMineButton != null)
+            sellAllButton?.onClick.AddListener(OnClickSellAll);
+            upgradeTimeButton?.onClick.AddListener(OnClickUpgradeTime);
+            upgradePowerButton?.onClick.AddListener(OnClickUpgradePower);
+            upgradeRareButton?.onClick.AddListener(OnClickUpgradeRare);
+            nextPlayButton?.onClick.AddListener(() => SceneFlowManager.Instance.LoadPlay());
+
+            if (feedbackText != null)
             {
-                nextMineButton.onClick.AddListener(() => SceneManager.LoadScene(GameSessionData.GameSceneName));
+                feedbackText.text = "물고기를 팔아 골드를 얻고 장비를 강화하세요.";
             }
 
             RefreshUI();
         }
 
-        public void RefreshUI()
+        private void OnClickSellAll()
         {
-            if (shopGoldText != null)
+            var data = GameDataManager.Instance;
+            if (data.InventoryFishCount <= 0)
             {
-                shopGoldText.text = $"GOLD: {GameSessionData.TotalGold} G";
+                if (feedbackText != null) feedbackText.text = "판매할 물고기가 없습니다.";
+                return;
             }
 
-            int timeCost = GameSessionData.GetTimeCost();
-            if (upgradeTimeText != null)
-            {
-                upgradeTimeText.text = $"MINING TIME +3.0s\nLv.{GameSessionData.TimeLevel} ({GameSessionData.GetMaxTime():F0}s)\nCost: {timeCost} G";
-            }
-            if (upgradeTimeButton != null) upgradeTimeButton.interactable = GameSessionData.TotalGold >= timeCost;
-
-            int powerCost = GameSessionData.GetPowerCost();
-            if (upgradePowerText != null)
-            {
-                upgradePowerText.text = $"PICKAXE POWER +5\nLv.{GameSessionData.PowerLevel} ({GameSessionData.GetPickaxePower():F0})\nCost: {powerCost} G";
-            }
-            if (upgradePowerButton != null) upgradePowerButton.interactable = GameSessionData.TotalGold >= powerCost;
-
-            int rangeCost = GameSessionData.GetRangeCost();
-            if (upgradeRangeText != null)
-            {
-                upgradeRangeText.text = $"PICKAXE RANGE +0.25\nLv.{GameSessionData.RangeLevel} ({GameSessionData.GetPickaxeRange():F2})\nCost: {rangeCost} G";
-            }
-            if (upgradeRangeButton != null) upgradeRangeButton.interactable = GameSessionData.TotalGold >= rangeCost;
+            int earned = data.SellAllFish();
+            if (feedbackText != null) feedbackText.text = $"물고기 판매 완료! +{earned} G 획득!";
+            RefreshUI();
         }
 
-        private void BuyTimeUpgrade()
+        private void OnClickUpgradeTime()
         {
-            int cost = GameSessionData.GetTimeCost();
-            if (GameSessionData.TotalGold >= cost)
+            if (GameDataManager.Instance.TryUpgradeTime())
             {
-                GameSessionData.TotalGold -= cost;
-                GameSessionData.TimeLevel++;
-                RefreshUI();
+                if (feedbackText != null) feedbackText.text = "낚시 제한 시간이 +3초 증가했습니다!";
             }
+            else
+            {
+                if (feedbackText != null) feedbackText.text = "골드가 부족합니다.";
+            }
+            RefreshUI();
         }
 
-        private void BuyPowerUpgrade()
+        private void OnClickUpgradePower()
         {
-            int cost = GameSessionData.GetPowerCost();
-            if (GameSessionData.TotalGold >= cost)
+            if (GameDataManager.Instance.TryUpgradePower())
             {
-                GameSessionData.TotalGold -= cost;
-                GameSessionData.PowerLevel++;
-                RefreshUI();
+                if (feedbackText != null) feedbackText.text = "낚싯대 파워가 +1 증가했습니다!";
             }
+            else
+            {
+                if (feedbackText != null) feedbackText.text = "골드가 부족합니다.";
+            }
+            RefreshUI();
         }
 
-        private void BuyRangeUpgrade()
+        private void OnClickUpgradeRare()
         {
-            int cost = GameSessionData.GetRangeCost();
-            if (GameSessionData.TotalGold >= cost)
+            if (GameDataManager.Instance.TryUpgradeRareChance())
             {
-                GameSessionData.TotalGold -= cost;
-                GameSessionData.RangeLevel++;
-                RefreshUI();
+                if (feedbackText != null) feedbackText.text = "희귀 어종 확률이 +5% 증가했습니다!";
             }
+            else
+            {
+                if (feedbackText != null) feedbackText.text = "골드가 부족하거나 최대 확률입니다.";
+            }
+            RefreshUI();
+        }
+
+        private void RefreshUI()
+        {
+            var data = GameDataManager.Instance;
+            if (statusText != null)
+            {
+                statusText.text =
+                    $"보유 골드: {data.Gold} G  |  보유 물고기: {data.InventoryFishCount}마리 ({data.InventoryFishTotalValue} G)\n" +
+                    $"제한시간: {data.FishingDuration:F0}초  |  파워: {data.RodPower}  |  희귀확률: {data.RareFishChance * 100f:F0}%";
+            }
+
+            if (sellAllLabel != null)
+                sellAllLabel.text = $"보유 물고기 일괄 판매 (+{data.InventoryFishTotalValue} G)";
+
+            if (upgradeTimeLabel != null)
+                upgradeTimeLabel.text = $"조업 시간 연장 (+3초) - {data.TimeUpgradeCost} G";
+
+            if (upgradePowerLabel != null)
+                upgradePowerLabel.text = $"낚싯대 파워 강화 (+1) - {data.PowerUpgradeCost} G";
+
+            if (upgradeRareLabel != null)
+                upgradeRareLabel.text = $"희귀 미끼 강화 (+5%) - {data.RareUpgradeCost} G";
         }
     }
 }

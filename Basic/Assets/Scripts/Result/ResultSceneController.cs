@@ -3,36 +3,40 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-namespace MiningGame
+namespace FishingClicker
 {
     public class ResultSceneController : MonoBehaviour
     {
-        [Header("UI References")]
-        public TMP_Text earnedGoldText;
-        public TMP_Text totalGoldText;
-        public Button toShopButton;
-        public Button retryButton;
+        [SerializeField] private TextMeshProUGUI summaryText;
+        [SerializeField] private Button toShopButton;
+        [SerializeField] private Button retryButton;
 
         private void Start()
         {
-            if (earnedGoldText != null)
+            if (GameDataManager.Instance == null)
             {
-                earnedGoldText.text = $"EARNED: +{GameSessionData.LastEarnedGold} G";
+                SceneManager.LoadScene(SceneFlowManager.SCENE_BOOTSTRAP);
+                return;
             }
 
-            if (totalGoldText != null)
+            var data = GameDataManager.Instance;
+            if (summaryText != null)
             {
-                totalGoldText.text = $"TOTAL GOLD: {GameSessionData.TotalGold} G";
+                summaryText.text =
+                    $"이번에 낚은 물고기: {data.LastRoundFishCount}마리\n" +
+                    $"이번 조업 예상 가치: {data.LastRoundFishValue} G\n\n" +
+                    $"현재 보유 물고기: {data.InventoryFishCount}마리 ({data.InventoryFishTotalValue} G)\n" +
+                    $"현재 보유 골드: {data.Gold} G";
             }
 
             if (toShopButton != null)
             {
-                toShopButton.onClick.AddListener(() => SceneManager.LoadScene(GameSessionData.ShopSceneName));
+                toShopButton.onClick.AddListener(() => SceneFlowManager.Instance.LoadShop());
             }
 
             if (retryButton != null)
             {
-                retryButton.onClick.AddListener(() => SceneManager.LoadScene(GameSessionData.GameSceneName));
+                retryButton.onClick.AddListener(() => SceneFlowManager.Instance.LoadPlay());
             }
         }
     }
